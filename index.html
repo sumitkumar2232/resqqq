@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResQ-Track | Search & Rescue Coordination Platform</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Google Fonts for clean modern typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">📡</div>
+      <div>
+        <h1 class="nav-title">ResQ-Track</h1>
+        <p class="nav-subtitle">Search & Rescue Coordination Platform</p>
+      </div>
+    </div>
+    
+    <div class="nav-status">
+      <span class="live-indicator"><span class="pulse-dot"></span> LIVE MISSION STATUS</span>
+      <span id="current-time" class="time-display">--:--:--</span>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs-bar">
+    <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+    <button class="tab-btn" data-tab="incidents">🚨 Incidents</button>
+    <button class="tab-btn" data-tab="zones">🗺️ Search Zones & Teams</button>
+    <button class="tab-btn" data-tab="findings">🔍 Findings & Clues</button>
+    <button class="tab-btn" data-tab="resources">🚁 Resource Requests</button>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-content active">
+      <!-- Top Metrics Row -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon red">🚨</div>
+          <div class="stat-info">
+            <span class="stat-label">Active Incidents</span>
+            <span class="stat-value" id="stat-incidents-count">0</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon blue">👥</div>
+          <div class="stat-info">
+            <span class="stat-label">Teams Deployed</span>
+            <span class="stat-value" id="stat-teams-count">0</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon green">🗺️</div>
+          <div class="stat-info">
+            <span class="stat-label">Zones Cleared</span>
+            <span class="stat-value" id="stat-zones-progress">0%</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon orange">📦</div>
+          <div class="stat-info">
+            <span class="stat-label">Pending Resources</span>
+            <span class="stat-value" id="stat-resources-count">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions Banner -->
+      <div class="quick-actions-bar">
+        <h3>⚡ Quick Actions:</h3>
+        <div class="action-buttons">
+          <button class="btn btn-primary" onclick="switchTab('incidents')">+ New Incident</button>
+          <button class="btn btn-secondary" onclick="switchTab('zones')">+ Add / Update Zone</button>
+          <button class="btn btn-secondary" onclick="switchTab('findings')">+ Log Clue / Finding</button>
+          <button class="btn btn-warning" onclick="switchTab('resources')">+ Request Support</button>
+        </div>
+      </div>
+
+      <!-- Overview Split View -->
+      <div class="dashboard-split">
+        <!-- Active Incidents Overview -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3>🚨 Ongoing Operations</h3>
+            <span class="badge badge-outline">Critical Feed</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Incident</th>
+                  <th>Location</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-incidents-table">
+                <!-- Dynamically populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Live Zone Progress Overview -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3>🗺️ Search Zones Quick Status</h3>
+            <span class="badge badge-outline">Grid Overview</span>
+          </div>
+          <div id="dashboard-zones-preview" class="zone-mini-grid">
+            <!-- Dynamically populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Findings Ticker -->
+      <div class="panel" style="margin-top: 20px;">
+        <div class="panel-header">
+          <h3>🔍 Recent Field Findings & Reports</h3>
+          <span class="badge badge-info">Latest Intel</span>
+        </div>
+        <div id="dashboard-findings-ticker" class="findings-list">
+          <!-- Dynamically populated by JS -->
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==================== TAB 2: INCIDENTS ==================== -->
+    <section id="tab-incidents" class="tab-content">
+      <div class="split-layout">
+        <!-- Left: Incident Creation Form -->
+        <div class="panel form-panel">
+          <div class="panel-header">
+            <h3>➕ Create New Incident</h3>
+          </div>
+          <form id="incident-form">
+            <div class="form-group">
+              <label for="inc-title">Operation / Incident Name *</label>
+              <input type="text" id="inc-title" placeholder="e.g. Operation Northern Pines Search" required>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inc-type">Type of Emergency *</label>
+                <select id="inc-type" required>
+                  <option value="Lost Hiker">Lost Hiker / Person</option>
+                  <option value="Mountain Collapse">Mountain / Landslide</option>
+                  <option value="Flood Evacuation">Flood / Water Rescue</option>
+                  <option value="Aviation Accident">Aircraft / Glider Missing</option>
+                  <option value="Wilderness Medical">Wilderness Medical Emergency</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="inc-priority">Priority Level *</label>
+                <select id="inc-priority" required>
+                  <option value="Critical">🔴 Critical (Immediate Threat)</option>
+                  <option value="High" selected>🟠 High Priority</option>
+                  <option value="Medium">🟡 Medium Priority</option>
+                  <option value="Low">🟢 Low / Standby</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inc-location">Target Region / Sector *</label>
+              <input type="text" id="inc-location" placeholder="e.g. Mount Baldy Ridge, Sector 4" required>
+            </div>
+
+            <div class="form-group">
+              <label for="inc-lead">Incident Commander / Lead Team</label>
+              <input type="text" id="inc-lead" placeholder="e.g. Commander Sarah Jenkins">
+            </div>
+
+            <div class="form-group">
+              <label for="inc-desc">Initial Briefing / Description</label>
+              <textarea id="inc-desc" rows="3" placeholder="Details about missing individuals, last known location, weather conditions..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">🚀 Dispatch & Register Incident</button>
+          </form>
+        </div>
+
+        <!-- Right: Incidents Directory -->
+        <div class="panel list-panel">
+          <div class="panel-header">
+            <h3>📋 Active Incidents Registry</h3>
+            <span id="incidents-badge" class="badge badge-primary">0 Incidents</span>
+          </div>
+          <div id="incidents-list" class="cards-list">
+            <!-- Dynamically populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==================== TAB 3: SEARCH ZONES & TEAMS ==================== -->
+    <section id="tab-zones" class="tab-content">
+      <div class="split-layout">
+        <!-- Zone Registration & Assignment -->
+        <div class="panel form-panel">
+          <div class="panel-header">
+            <h3>📍 Add Search Zone & Assign Team</h3>
+          </div>
+          <form id="zone-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="zone-code">Zone Code / ID *</label>
+                <input type="text" id="zone-code" placeholder="e.g. Zone-Alpha" required>
+              </div>
+              <div class="form-group">
+                <label for="zone-terrain">Terrain Type</label>
+                <select id="zone-terrain">
+                  <option value="Dense Forest">Dense Forest</option>
+                  <option value="Steep Ridge">Steep Rocky Ridge</option>
+                  <option value="River Basin">River Basin / Canyon</option>
+                  <option value="Snow / Ice">Snow / Ice Field</option>
+                  <option value="Open Meadow">Open Meadow</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="zone-incident">Linked Incident *</label>
+              <select id="zone-incident" required>
+                <!-- Filled dynamically with active incidents -->
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="zone-team">Assigned Search Team *</label>
+                <select id="zone-team" required>
+                  <option value="Alpha Foot Patrol">Alpha Foot Patrol</option>
+                  <option value="Bravo K-9 Search Unit">Bravo K-9 Search Unit</option>
+                  <option value="Charlie Drone Wing">Charlie Thermal Drone Squad</option>
+                  <option value="Delta Mountain Rescue">Delta Technical Climbers</option>
+                  <option value="Echo River Boat Unit">Echo River Boat Unit</option>
+                  <option value="Unassigned">-- Unassigned --</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="zone-status">Search Status *</label>
+                <select id="zone-status" required>
+                  <option value="Pending">⏳ Pending Search</option>
+                  <option value="In Progress" selected>🔄 In Progress</option>
+                  <option value="Clue Found">🔍 Clue / Finding Found</option>
+                  <option value="Cleared">✅ Zone Cleared</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="zone-notes">Coordinates / Grid Reference & Notes</label>
+              <textarea id="zone-notes" rows="2" placeholder="e.g. Grid REF: 44.12N, 73.88W. Heavy fog reported."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-secondary btn-block">📌 Save Search Zone & Team</button>
+          </form>
+        </div>
+
+        <!-- Search Zones Grid Display -->
+        <div class="panel list-panel">
+          <div class="panel-header">
+            <h3>🗺️ Tactical Zone Grid & Team Status</h3>
+            <span class="badge badge-info">Live Field Grid</span>
+          </div>
+          <div id="zones-grid" class="zone-cards-grid">
+            <!-- Dynamically populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==================== TAB 4: FINDINGS & CLUES ==================== -->
+    <section id="tab-findings" class="tab-content">
+      <div class="split-layout">
+        <!-- Log Finding Form -->
+        <div class="panel form-panel">
+          <div class="panel-header">
+            <h3>📝 Log New Field Finding / Clue</h3>
+          </div>
+          <form id="finding-form">
+            <div class="form-group">
+              <label for="finding-incident">Related Incident *</label>
+              <select id="finding-incident" required>
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="finding-zone">Zone Located In *</label>
+                <input type="text" id="finding-zone" placeholder="e.g. Zone-Alpha / Marker 12" required>
+              </div>
+
+              <div class="form-group">
+                <label for="finding-team">Reporting Team *</label>
+                <input type="text" id="finding-team" placeholder="e.g. Bravo K-9 Unit" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="finding-type">Finding Significance *</label>
+              <select id="finding-type" required>
+                <option value="Critical">🔴 Critical Evidence (Missing Person / Direct Trace)</option>
+                <option value="Important">🟠 Important Clue (Gear / Tracks / Belongings)</option>
+                <option value="Info">🔵 Informational (Footsteps / Disturbed foliage)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="finding-description">Observation / Discovery Details *</label>
+              <textarea id="finding-description" rows="3" placeholder="Describe the item or sign found, condition, heading or compass direction..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">📥 Submit Field Finding</button>
+          </form>
+        </div>
+
+        <!-- Findings Timeline -->
+        <div class="panel list-panel">
+          <div class="panel-header">
+            <h3>🔍 Chronological Field Findings Log</h3>
+            <span class="badge badge-primary">Intel Stream</span>
+          </div>
+          <div id="findings-full-list" class="timeline-container">
+            <!-- Dynamically populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==================== TAB 5: RESOURCE REQUESTS ==================== -->
+    <section id="tab-resources" class="tab-content">
+      <div class="split-layout">
+        <!-- Request Form -->
+        <div class="panel form-panel">
+          <div class="panel-header">
+            <h3>🚁 Request Emergency Support Resources</h3>
+          </div>
+          <form id="resource-form">
+            <div class="form-group">
+              <label for="res-item">Required Resource / Asset *</label>
+              <select id="res-item" required>
+                <option value="Air Ambulance / Medevac Chopper">Air Ambulance / Medevac Helicopter</option>
+                <option value="Thermal Imaging Drone Team">Thermal Imaging Drone Squad</option>
+                <option value="K-9 Tracking Dog Unit">Additional K-9 Scent Dogs</option>
+                <option value="Technical Climbing Gear & Ropes">Technical Climbing Gear & Rigging</option>
+                <option value="Emergency Medical Kit & Stretcher">Emergency Medical Kit & Basket Stretcher</option>
+                <option value="Night Vision Optics & Floodlights">Night Vision Gear & Portable Floodlights</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="res-urgency">Urgency Level *</label>
+                <select id="res-urgency" required>
+                  <option value="Immediate">🔥 Immediate / Life Critical</option>
+                  <option value="High" selected>⚡ High (Needed in < 1 hr)</option>
+                  <option value="Standard">📦 Standard Reinforcement</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="res-zone">Destination Zone / Coordinate *</label>
+                <input type="text" id="res-zone" placeholder="e.g. Zone-Bravo North Ridge" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="res-reason">Justification / Field Situation *</label>
+              <textarea id="res-reason" rows="3" placeholder="Explain why this resource is needed immediately..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-warning btn-block">📢 Dispatch Resource Request</button>
+          </form>
+        </div>
+
+        <!-- Resources Status Table -->
+        <div class="panel list-panel">
+          <div class="panel-header">
+            <h3>📦 Resource Requests & Dispatch Tracker</h3>
+            <span class="badge badge-warning">Logistics Board</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Resource</th>
+                  <th>Urgency</th>
+                  <th>Zone</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="resources-table-body">
+                <!-- Dynamically populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>ResQ-Track | Search & Rescue Coordination Platform &bull; Built with standard HTML, CSS & Vanilla JavaScript &bull; Academic Project (Semester 1)</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
